@@ -7,15 +7,12 @@ on:
 
 jobs:
   test:
-    runs-on: codeberg-tiny
-    container:
-      image: node:20-bookworm
+    # Hosted runner, default image ghcr.io/catthehacker/ubuntu:act-latest (gcc, make,
+    # python3 and node preinstalled). codeberg-small allows 5 minutes per job.
+    runs-on: codeberg-small
     steps:
       - name: Tools
-        run: |
-          apt-get update -qq
-          apt-get install -y -qq --no-install-recommends python3 make gcc libc6-dev >/dev/null
-          gcc --version | head -1 && python3 --version && node --version
+        run: gcc --version | head -1 && make --version | head -1 && python3 --version && node --version
       - uses: https://code.forgejo.org/actions/checkout@v4
       - name: Agent unit and smoke tests (Linux build of the QNX agent)
         run: make test-agent
