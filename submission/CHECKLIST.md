@@ -13,7 +13,8 @@ submit a day early; Devpost gets slow near the deadline.
 - [ ] Copy and run the agent; connect the dashboard; run `rt-workload inversion`,
       `inherit`, `msgpass --fixed-priority` and `hog` and confirm each finding appears.
 - [ ] Record one real run into `samples/` (see CLAUDE.md) and take a screenshot of the
-      dashboard for `docs/screenshot.png` and the Devpost gallery.
+      dashboard on the real target for the Devpost gallery (`docs/screenshot.png` currently
+      shows the simulated showcase).
 - [ ] `make test` passes.
 
 ## Code hosting (Codeberg)
@@ -43,7 +44,9 @@ submit a day early; Devpost gets slow near the deadline.
       (https://codeberg.org/nwabu001/chronoscope/src/branch/main/docs/CODELAB.md) for the
       Best Codelab bonus. The rules ask for a public GitHub repository: if Devpost or the
       judges insist on GitHub, ask the organisers whether Codeberg is acceptable.
-- [ ] Upload the logo (`brand/mark.svg` exported to PNG) and screenshots.
+- [ ] Upload the logo (`submission/gallery/logo-512.png`) and screenshots
+      (`docs/screenshot.png`, `submission/gallery/dashboard-full.png`; both show simulated
+      data, so add one from the real QNX target too).
 - [ ] State the QNX version (8.0), target (QEMU x86_64 or Raspberry Pi 4) and toolchain
       (qcc from SDP 8.0) in the build instructions field if Devpost asks.
 - [ ] Read the official rules once more, then submit before the deadline.

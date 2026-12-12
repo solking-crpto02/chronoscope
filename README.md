@@ -16,6 +16,12 @@
   <img alt="No dependencies" src="https://img.shields.io/badge/host-Python%203.9%2B%2C%20no%20dependencies-555">
 </p>
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="Chronoscope dashboard replaying the simulated showcase recording: health 10/100, latency spikes over budget, latency histogram and per-core CPU load" width="900"><br>
+  <sub>The dashboard on the bundled <b>simulated</b> showcase recording.
+  <a href="https://chronoscope-6pv.pages.dev">Try it in the browser</a>.</sub>
+</p>
+
 ---
 
 ## Why Chronoscope
