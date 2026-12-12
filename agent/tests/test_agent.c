@@ -173,7 +173,7 @@ static void test_platform(void)
 static void test_probe_runs(void)
 {
     cs_probe_t p;
-    cs_probe_cfg_t cfg = { 500000ull, 10, 0 }; /* 0.5 ms */
+    cs_probe_cfg_t cfg = { 500000ull, 10, 0, 0 }; /* 0.5 ms */
     CHECK(cs_probe_start(&p, &cfg) == 0);
     struct timespec ts = { 0, 60 * 1000000L };
     nanosleep(&ts, NULL);

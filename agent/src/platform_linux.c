@@ -61,6 +61,14 @@ int cs_plat_max_prio(void)
     return sched_get_priority_max(SCHED_FIFO);
 }
 
+int cs_plat_pin_self(int cpu)
+{
+    cpu_set_t set;
+    CPU_ZERO(&set);
+    CPU_SET(cpu, &set);
+    return sched_setaffinity(0, sizeof(set), &set);
+}
+
 static int read_small(const char *path, char *buf, size_t n)
 {
     FILE *f = fopen(path, "re");

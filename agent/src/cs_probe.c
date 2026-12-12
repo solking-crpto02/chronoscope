@@ -99,6 +99,10 @@ uint64_t cs_probe_next_deadline(uint64_t deadline_ns, uint64_t now_ns,
 static void *probe_main(void *arg)
 {
     cs_probe_t *p = arg;
+    if (p->cfg.cpu >= 0 && cs_plat_pin_self(p->cfg.cpu) != 0) {
+        fprintf(stderr, "chronoscope-agent: cannot pin probe to CPU %d\n",
+                p->cfg.cpu);
+    }
     cs_ptimer_t *timer = cs_ptimer_create();
     if (timer == NULL) {
         fprintf(stderr, "chronoscope-agent: probe timer unavailable: %s\n",

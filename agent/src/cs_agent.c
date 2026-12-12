@@ -48,6 +48,7 @@ typedef struct options {
     int      probe;
     double   duration_s;
     pid_t    pid;
+    int      probe_cpu;
 } options_t;
 
 /* ------------------------------------------------------- name cache ------ */
@@ -195,6 +196,7 @@ static void send_hello(cs_transport_t *tr, const cs_sysinfo_t *si,
     cs_json_kv_i64(&j, "requested_priority", o->priority);
     cs_json_kv_str(&j, "policy", "FIFO");
     cs_json_kv_u64(&j, "marker_ns", o->marker_ns);
+    cs_json_kv_i64(&j, "cpu", o->probe_cpu);
     cs_json_obj_end(&j);
     cs_json_kv_i64(&j, "pid_filter", o->pid);
     cs_json_obj_end(&j);
@@ -228,6 +230,7 @@ static void usage(FILE *f)
         "  -P, --period-us N         latency probe period (default 1000)\n"
         "  -r, --priority N          probe SCHED_FIFO priority (default 60)\n"
         "  -m, --marker-us N         insert a kernel trace event when latency > N us\n"
+        "  -c, --probe-cpu N         pin the probe to CPU N (measure that CPU)\n"
         "  -n, --no-probe            only sample threads, do not run the latency probe\n"
         "  -d, --duration S          stop after S seconds (default: run until killed)\n"
         "  -t, --pid PID             only report threads of one process\n"
@@ -245,6 +248,7 @@ static int parse_args(int argc, char **argv, options_t *o)
     o->period_ns = 1000ull * 1000ull;
     o->priority = 60;
     o->probe = 1;
+    o->probe_cpu = -1;
 
     for (int i = 1; i < argc; i++) {
         char *arg = argv[i];
@@ -285,6 +289,8 @@ static int parse_args(int argc, char **argv, options_t *o)
             NEED_VAL(); o->priority = atoi(val);
         } else if (IS("-m", "--marker-us")) {
             NEED_VAL(); o->marker_ns = (uint64_t)atol(val) * 1000ull;
+        } else if (IS("-c", "--probe-cpu")) {
+            NEED_VAL(); o->probe_cpu = atoi(val);
         } else if (IS("-n", "--no-probe")) {
             o->probe = 0;
         } else if (IS("-d", "--duration")) {
@@ -354,7 +360,7 @@ int main(int argc, char **argv)
     cs_probe_t probe;
     memset(&probe, 0, sizeof(probe));
     if (o.probe) {
-        cs_probe_cfg_t pc = { o.period_ns, o.priority, o.marker_ns };
+        cs_probe_cfg_t pc = { o.period_ns, o.priority, o.marker_ns, o.probe_cpu };
         if (cs_probe_start(&probe, &pc) != 0) {
             fprintf(stderr, "chronoscope-agent: cannot start latency probe: %s\n",
                     strerror(errno));

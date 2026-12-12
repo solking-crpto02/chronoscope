@@ -98,8 +98,11 @@ void cs_ptimer_destroy(cs_ptimer_t *t);
 /* Mark an event in the OS kernel trace (QNX: TraceEvent user string event). */
 void cs_trace_marker(int code, const char *msg);
 
-/* Name of the realtime-capable scheduling policy available on this OS. */
+/* Highest SCHED_FIFO priority available on this OS. */
 int cs_plat_max_prio(void);
+
+/* Restrict the calling thread to one CPU (QNX: _NTO_TCTL_RUNMASK). */
+int cs_plat_pin_self(int cpu);
 
 #ifdef __cplusplus
 }

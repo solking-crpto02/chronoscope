@@ -193,6 +193,15 @@ int cs_plat_max_prio(void)
     return sched_get_priority_max(SCHED_FIFO);
 }
 
+int cs_plat_pin_self(int cpu)
+{
+    if (cpu < 0 || cpu >= 32) {
+        return -1;
+    }
+    /* Runmask: the calling thread may only run on the CPUs whose bit is set. */
+    return ThreadCtl(_NTO_TCTL_RUNMASK, (void *)(uintptr_t)(1u << cpu)) == -1 ? -1 : 0;
+}
+
 /* ------------------------------------------------------------ snapshot --- */
 
 static int walk_process(pid_t pid, cs_thread_cb cb, void *ctx)

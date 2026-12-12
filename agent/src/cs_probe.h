@@ -48,6 +48,7 @@ typedef struct cs_probe_cfg {
     int      priority;      /* SCHED_FIFO priority of the probe thread      */
     uint64_t marker_ns;     /* >0: insert a kernel trace marker when a
                                sample exceeds this latency                  */
+    int      cpu;           /* >=0: pin the probe to this CPU (runmask)     */
 } cs_probe_cfg_t;
 
 typedef struct cs_probe {
