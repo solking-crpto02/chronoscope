@@ -248,7 +248,20 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _utf8_console() -> None:
+    """Windows consoles default to a legacy code page that cannot print the report's
+    symbols (µs, ✖); switch text streams to UTF-8 so analyze and check never crash."""
+    for stream in (sys.stdout, sys.stderr):
+        enc = (getattr(stream, "encoding", "") or "").lower().replace("-", "")
+        if enc != "utf8" and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
 def main(argv: Optional[List[str]] = None) -> int:
+    _utf8_console()
     args = build_parser().parse_args(argv)
     return args.fn(args)
 
