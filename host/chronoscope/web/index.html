@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chronoscope · real-time insight for QNX OS</title>
+  <meta name="description" content="Live thread timelines, wake-up latency and plain-language timing findings for QNX OS 8.0 systems.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Chronoscope home">
+      <img src="logo.svg" alt="">
+      <span><b>Chronoscope</b><small>Real-time insight for QNX OS</small></span>
+    </a>
+    <button class="source-pill" id="sourcePill" title="Change data source">
+      <span class="dot" id="sourceDot"></span>
+      <span class="label" id="sourceLabel">Connecting…</span>
+    </button>
+    <span class="badge sim hidden" id="simBadge" title="This data comes from the built-in simulator, not a real target">
+      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M8 1.5 15 14H1L8 1.5Zm-.8 4.2v4.2h1.6V5.7H7.2Zm0 5.4v1.6h1.6v-1.6H7.2Z"/></svg>
+      Simulated data
+    </span>
+    <span class="spacer"></span>
+    <div class="controls">
+      <label class="field optional">Window
+        <select id="windowSel" aria-label="Analysis window">
+          <option value="30">Last 30 s</option>
+          <option value="120" selected>Last 2 min</option>
+          <option value="600">Last 10 min</option>
+          <option value="0">Everything</option>
+        </select>
+      </label>
+      <label class="field optional" title="The longest acceptable delay between a periodic deadline and the thread actually running">Budget
+        <input id="budgetIn" type="number" min="5" max="1000000" step="5" value="250" aria-label="Latency budget in microseconds"> µs
+      </label>
+      <button class="btn icon" id="pauseBtn" title="Pause updates" aria-label="Pause updates">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>
+      </button>
+      <div class="menu" id="exportMenu">
+        <button class="btn" id="exportBtn" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47V1.5ZM2 13h12v1.5H2z"/></svg>
+          Export
+        </button>
+        <div class="menu-list" role="menu">
+          <a role="menuitem" id="expHtml" href="#" download>HTML report<small>Self-contained page to share or attach</small></a>
+          <a role="menuitem" id="expMd" href="#" download>Markdown report<small>For pull requests and issues</small></a>
+          <a role="menuitem" id="expJson" href="#" download>Analysis JSON<small>Everything on this screen, machine-readable</small></a>
+          <a role="menuitem" id="expRec" href="/api/recording" download>Recording (.ndjson)<small>Replay later or run <code>chronoscope check</code> in CI</small></a>
+        </div>
+      </div>
+      <button class="btn icon" id="themeBtn" title="Switch light or dark theme" aria-label="Switch theme">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z"/></svg>
+      </button>
+      <button class="btn primary" id="sourceBtn">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v6a1.5 1.5 0 0 1-1.5 1.5H9v1.5h2V14H5v-1.5h2V11H3.5A1.5 1.5 0 0 1 2 9.5v-6Zm1.5 0v6h9v-6h-9Z"/></svg>
+        Connect
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="banner hidden" id="banner" role="status"></div>
+
+    <section class="row-hero">
+      <div class="card" aria-labelledby="hHealth">
+        <div class="card-head"><h2 id="hHealth">System health</h2><span class="sub" id="windowNote"></span></div>
+        <div class="health">
+          <div class="ring" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50" fill="none" stroke-width="11"/><circle class="value" id="ringValue" cx="60" cy="60" r="50" fill="none" stroke-width="11" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg>
+            <div class="score"><div><b id="score">–</b><small>of 100</small></div></div>
+          </div>
+          <div>
+            <div class="verdict" id="verdict">Waiting for data…</div>
+            <div class="counts" id="counts"></div>
+          </div>
+        </div>
+        <div class="target" id="target"></div>
+      </div>
+      <div class="card" aria-labelledby="hKpi">
+        <div class="card-head"><h2 id="hKpi">Wake-up latency and load</h2><span class="sub" id="kpiNote"></span></div>
+        <div class="kpis" id="kpis"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="hLat">
+      <div class="card-head">
+        <h2 id="hLat">Wake-up latency over time</h2>
+        <span class="sub" id="latSub">How late a periodic thread woke up, per quarter second</span>
+        <div class="right legend" id="latLegend"></div>
+      </div>
+      <div class="chart" id="latChart"><canvas height="260" aria-label="Latency over time chart" role="img"></canvas></div>
+    </section>
+
+    <section class="row-2">
+      <div class="card" aria-labelledby="hHist">
+        <div class="card-head"><h2 id="hHist">Latency distribution</h2><span class="sub">Wake-ups per bucket (log scale)</span><div class="right legend" id="histLegend"></div></div>
+        <div class="chart" id="histChart"><canvas height="230" aria-label="Latency histogram" role="img"></canvas></div>
+      </div>
+      <div class="card" aria-labelledby="hCpu">
+        <div class="card-head"><h2 id="hCpu">CPU load per core</h2><span class="sub" id="cpuSub"></span><div class="right legend" id="cpuLegend"></div></div>
+        <div class="chart" id="cpuChart"><canvas height="230" aria-label="CPU load chart" role="img"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="hFind">
+      <div class="card-head"><h2 id="hFind">Findings</h2><span class="sub">What Chronoscope found, why it matters, and how to fix it</span></div>
+      <div class="findings" id="findings"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hTl">
+      <div class="card-head">
+        <h2 id="hTl">Thread timeline</h2>
+        <span class="sub" id="tlSub">What every thread was doing, sampled from the kernel</span>
+        <div class="right tl-toolbar">
+          <div class="seg" role="group" aria-label="Which threads to show">
+            <button id="tlFocus" class="on">Active</button>
+            <button id="tlAll">All</button>
+          </div>
+          <button class="link-btn hidden" id="tlClear">Clear highlight</button>
+        </div>
+      </div>
+      <div class="legend" id="tlLegend" style="margin-bottom:8px"></div>
+      <div class="timeline-wrap"><div class="timeline-scroll" id="tlScroll"><div class="chart" id="tlChart"><canvas aria-label="Thread state timeline" role="img"></canvas></div></div></div>
+    </section>
+
+    <section class="card" aria-labelledby="hThr">
+      <div class="card-head">
+        <h2 id="hThr">Threads</h2><span class="sub" id="thrSub"></span>
+        <div class="right"><input class="search" id="search" type="search" placeholder="Filter by process or thread" aria-label="Filter threads"></div>
+      </div>
+      <div class="table-wrap">
+        <table id="thrTable">
+          <thead><tr>
+            <th data-k="label">Thread</th>
+            <th data-k="state">State now</th>
+            <th data-k="rprio" class="r">Priority</th>
+            <th data-k="policy">Policy</th>
+            <th data-k="cpu_pct" class="r" aria-sort="descending">CPU</th>
+            <th data-k="cpu">Last CPU</th>
+            <th data-k="mix">Time spent</th>
+            <th data-k="flags">Notes</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Chronoscope <span id="ver"></span> · open source under the MIT licence ·
+    data is read from the QNX process manager (<code>/proc</code>) and a periodic latency probe ·
+    QNX is a trademark of BlackBerry Limited; this project is independent and not endorsed by it.
+  </footer>
+
+  <div class="tooltip" id="tip" role="tooltip"></div>
+  <div class="drop-overlay" id="dropOverlay">Drop a Chronoscope recording to open it</div>
+
+  <dialog id="srcDlg" aria-labelledby="dlgTitle">
+    <div class="dlg-head"><h2 id="dlgTitle">Choose what to look at</h2><span class="spacer"></span><button class="btn icon" id="dlgClose" aria-label="Close">✕</button></div>
+    <div class="dlg-body">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="live" class="on">Live target</button>
+        <button role="tab" data-tab="file">Open a recording</button>
+        <button role="tab" data-tab="demo">Demo scenarios</button>
+      </div>
+      <div data-pane="live">
+        <p>Run the agent on your QNX 8.0 target (QEMU image or board), then connect to it here.</p>
+        <pre class="cmd"># on the target, as root
+chronoscope-agent --port 7878 --probe-cpu 1</pre>
+        <div class="form-row">
+          <label>Target address<input id="agHost" placeholder="192.168.122.50" autocomplete="off" spellcheck="false"></label>
+          <label>Port<input id="agPort" value="7878" size="6" inputmode="numeric"></label>
+          <button class="btn primary" id="agGo">Connect</button>
+        </div>
+        <div class="error-text" id="agErr"></div>
+        <p class="note">No network route to the target? Stream the agent over ssh instead:</p>
+        <pre class="cmd">chronoscope serve --ssh root@TARGET --agent-path /tmp/chronoscope-agent</pre>
+      </div>
+      <div data-pane="file" class="hidden">
+        <div class="dropzone" id="dropzone">
+          <p><b>Drop a .ndjson recording here</b></p>
+          <p class="note">Made with <code>chronoscope record</code>, the Export menu, or <code>chronoscope-agent --stdout &gt; run.ndjson</code></p>
+          <label class="btn" for="fileIn">Choose file…</label>
+          <input id="fileIn" type="file" accept=".ndjson,.jsonl,.json,.txt" class="sr-only">
+        </div>
+        <div class="error-text" id="fileErr"></div>
+        <p class="note">Or open one of the bundled 60-second recordings (simulated):</p>
+        <div class="chips" id="sampleChips"></div>
+      </div>
+      <div data-pane="demo" class="hidden">
+        <p class="note">Live, simulated QNX workloads. Use them to learn what each problem looks like before you hunt for it on real hardware. Every view is labelled as simulated.</p>
+        <div class="scenarios" id="scenarios"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
