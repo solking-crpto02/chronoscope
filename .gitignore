@@ -1,0 +1,9 @@
+build/
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+dist/
+.pytest_cache/
+*.ndjson.tmp
+recordings/
