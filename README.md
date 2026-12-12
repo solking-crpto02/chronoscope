@@ -200,6 +200,10 @@ docker run --rm -p 8750:8750 chronoscope-demo
 Any container host that sets `$PORT` works with the same image. Without Docker:
 `chronoscope serve --demo showcase --public --host 0.0.0.0 --port 8750`.
 
+A static snapshot of the simulated showcase recording is online at
+<https://chronoscope-6pv.pages.dev>. `sh tools/build-static-demo.sh dist/pages` builds it for
+any static host (it is fixed: changing the budget or window does not re-run the analysis).
+
 ## Command reference
 
 ```text

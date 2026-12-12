@@ -20,7 +20,12 @@ submit a day early; Devpost gets slow near the deadline.
 
 - [x] Author rewritten to `nwabu001` on every commit.
 - [x] Repository created at https://codeberg.org/nwabu001/chronoscope and pushed (private).
-- [ ] Make the repository **public** (Settings → Visibility) before submitting.
+- [ ] Decide where the **public** repository lives. Warning: Codeberg's Terms of Use
+      (§ 2 (1) 7, added December 2026) forbid sharing projects that mostly consist of code
+      written by generative AI tools such as Claude, with removal and possible account
+      suspension. Making this repository public on Codeberg risks the `nwabu001` account.
+      The QNX rules also ask for the MIT licence to be visible on GitHub. If you move it,
+      update the Code and Codelab links in DEVPOST.md, README.md and docs/CODELAB.md.
 - [ ] Check the repository page shows the MIT licence and that the Actions tab
       (`.forgejo/workflows/ci.yml`) is green.
 - [x] `<your-fork-url>` replaced in README.md and docs/CODELAB.md.
@@ -48,4 +53,5 @@ submit a day early; Devpost gets slow near the deadline.
 
 ## Optional
 
-- [ ] Host the read-only demo (`Dockerfile`, `--public`) and add its link.
+- [x] Static read-only demo on Cloudflare Pages: https://chronoscope-6pv.pages.dev
+      (rebuild with `tools/build-static-demo.sh`). The live Docker demo is optional.

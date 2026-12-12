@@ -14,7 +14,7 @@ See why a real-time thread missed its deadline, while your QNX 8.0 system is run
 - Code: https://codeberg.org/nwabu001/chronoscope
 - Demo video: [YouTube URL]
 - Codelab: https://codeberg.org/nwabu001/chronoscope/src/branch/main/docs/CODELAB.md
-- Try it in the browser (simulated data): [hosted demo URL, if you host one]
+- Try it in the browser (simulated data): https://chronoscope-6pv.pages.dev
 
 ---
 
