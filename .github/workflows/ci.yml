@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Agent unit and smoke tests (Linux build of the QNX agent)
+        run: make test-agent
+      - name: Host tests and the timing gate on the bundled recording
+        run: make test-host
+      - name: Build rt-workload (Linux)
+        run: make -C examples/rt-workload linux
+      - name: Timing gate example (expected to fail on the inversion recording)
+        run: |
+          set +e
+          PYTHONPATH=host python -m chronoscope check samples/inversion.ndjson --junit inversion.xml
+          test $? -eq 1
