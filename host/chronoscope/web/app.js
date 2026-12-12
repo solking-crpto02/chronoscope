@@ -782,10 +782,10 @@
   dz.addEventListener("drop", (e) => { e.preventDefault(); e.stopPropagation(); dz.classList.remove("over"); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); });
   // whole-window drop
   let dragDepth = 0;
-  window.addEventListener("dragenter", (e) => { if (dlg.open || !e.dataTransfer.types.includes("Files")) return; dragDepth++; $("dropOverlay").classList.add("on"); });
+  window.addEventListener("dragenter", (e) => { if (dlg.open || (S.info && S.info.public) || !e.dataTransfer.types.includes("Files")) return; dragDepth++; $("dropOverlay").classList.add("on"); });
   window.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; $("dropOverlay").classList.remove("on"); } });
   window.addEventListener("dragover", (e) => e.preventDefault());
-  window.addEventListener("drop", (e) => { e.preventDefault(); dragDepth = 0; $("dropOverlay").classList.remove("on"); if (!dlg.open && e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); });
+  window.addEventListener("drop", (e) => { e.preventDefault(); dragDepth = 0; $("dropOverlay").classList.remove("on"); if (!dlg.open && !(S.info && S.info.public) && e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); });
 
   function buildDialog() {
     const sc = (S.info && S.info.scenarios) || {};
@@ -819,6 +819,11 @@
       $("ver").textContent = S.info.version || "";
       if (!localStorage.getItem("cs.budget") && S.info.budget_us) { S.budget = S.info.budget_us; $("budgetIn").value = S.budget; }
       buildDialog();
+      if (S.info.public) {
+        $("sourceBtn").classList.add("hidden");
+        $("sourcePill").disabled = true;
+        $("sourcePill").title = "Public demo: run Chronoscope locally to connect your own QNX target";
+      }
     } catch (e) { /* poll() reports the error */ }
     poll();
   })();

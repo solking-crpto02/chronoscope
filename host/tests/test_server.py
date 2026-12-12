@@ -26,6 +26,7 @@ class ServerTest(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.httpd.shutdown()
+        cls.httpd.server_close()
         cls.app.stop() if hasattr(cls.app, "stop") else None
 
     @classmethod
@@ -91,5 +92,24 @@ class ServerTest(unittest.TestCase):
         time.sleep(0.3)
 
 
+
+class PublicModeTest(unittest.TestCase):
+    def test_post_is_refused(self):
+        app = App(public=True)
+        app.sample("healthy")
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(app))
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+        try:
+            with urllib.request.urlopen(base + "/api/info", timeout=10) as r:
+                self.assertTrue(json.loads(r.read())["public"])
+            req = urllib.request.Request(base + "/api/source", data=b'{"kind":"agent","host":"10.0.0.1"}',
+                                         method="POST")
+            with self.assertRaises(urllib.error.HTTPError) as cm:
+                urllib.request.urlopen(req, timeout=10)
+            self.assertEqual(cm.exception.code, 403)
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
 if __name__ == "__main__":
     unittest.main()

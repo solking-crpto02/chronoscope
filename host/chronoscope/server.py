@@ -40,9 +40,13 @@ LIVE_SNAPSHOT_CAP = 4 * 60 * 60  # 1 h at 4 Hz
 
 
 class App:
-    def __init__(self, budget_us: int = 250, record: Optional[str] = None):
+    def __init__(self, budget_us: int = 250, record: Optional[str] = None,
+                 public: bool = False):
         self.budget_us = budget_us
         self.record = record
+        # Public mode is for hosting the demo on the internet: the data source is
+        # fixed, and nothing a visitor sends can change it or reach another host.
+        self.public = public
         self.lock = threading.Lock()
         self.session = Session(max_snapshots=LIVE_SNAPSHOT_CAP)
         self.source: Optional[Source] = None
@@ -143,7 +147,7 @@ def make_handler(app: App):
                     "version": __version__,
                     "source": app.source.info() if app.source else None,
                     "scenarios": SCENARIOS, "budget_us": app.budget_us,
-                    "categories": STATE_CATEGORY,
+                    "categories": STATE_CATEGORY, "public": app.public,
                 })
             if path == "/api/state":
                 return self._json(app.state(self._float(q, "window"), self._float(q, "budget_us")))
@@ -186,6 +190,9 @@ def make_handler(app: App):
         # ------------------------------------------------------------ POST
         def do_POST(self) -> None:
             path = urlparse(self.path).path
+            if app.public:
+                return self._err(403, "this is a public demo; run Chronoscope locally to connect "
+                                      "a target or open a recording")
             try:
                 body = self._body()
             except ValueError as e:

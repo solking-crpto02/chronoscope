@@ -36,7 +36,10 @@ def _window(v: Optional[float]) -> Optional[int]:
 
 def cmd_serve(a: argparse.Namespace) -> int:
     from .server import App, serve
-    app = App(budget_us=a.budget_us, record=a.record)
+    if a.public and (a.agent or a.ssh or a.stdin):
+        print("chronoscope: --public only serves --demo or --replay", file=sys.stderr)
+        return 2
+    app = App(budget_us=a.budget_us, record=a.record, public=a.public)
     if a.agent:
         h, p = _parse_hostport(a.agent)
         app.agent(h, p)
@@ -205,6 +208,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--host", default="127.0.0.1", help="listen address (default 127.0.0.1)")
     sp.add_argument("--port", type=int, default=8750, help="listen port (default 8750)")
     sp.add_argument("--open", action="store_true", help="open a browser")
+    sp.add_argument("--public", action="store_true",
+                    help="read-only public demo: visitors cannot change the source or upload")
     sp.set_defaults(fn=cmd_serve)
 
     rp = sub.add_parser("record", help="save the agent stream to a file")

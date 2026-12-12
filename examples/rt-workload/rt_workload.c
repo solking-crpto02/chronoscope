@@ -302,6 +302,21 @@ int main(int argc, char **argv)
         return 2;
     }
     const char *mode = argv[1];
+    if (strcmp(mode, "-h") == 0 || strcmp(mode, "--help") == 0) {
+        usage();
+        fprintf(stderr,
+            "  inversion  control-high, planner-mid and logger-low share a PTHREAD_PRIO_NONE mutex\n"
+            "  inherit    same threads, mutex uses PTHREAD_PRIO_INHERIT\n"
+            "  msgpass    brake-client sends to sensor-server (add --fixed-priority for\n"
+            "             _NTO_CHF_FIXED_PRIORITY on the server channel)\n"
+            "  hog        a priority-62 thread burns 5 ms of every 10 ms\n");
+        return 0;
+    }
+    if (strcmp(mode, "inversion") && strcmp(mode, "inherit") && strcmp(mode, "msgpass") &&
+        strcmp(mode, "hog")) {
+        usage();
+        return 2;
+    }
     int fixed = 0;
     double duration = 0;
     for (int i = 2; i < argc; i++) {
