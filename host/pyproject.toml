@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chronoscope"
+version = "1.0.0"
+description = "Real-time scheduling insight for QNX OS 8.0: thread timelines, wake-up latency and plain-language findings"
+readme = "../README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Software Development :: Debuggers",
+  "Topic :: System :: Monitoring",
+]
+
+[project.scripts]
+chronoscope = "chronoscope.cli:main"
+
+[tool.setuptools]
+packages = ["chronoscope"]
+
+[tool.setuptools.package-data]
+chronoscope = ["web/*", "web/**/*"]
