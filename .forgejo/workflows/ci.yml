@@ -1,0 +1,30 @@
+# Codeberg (Forgejo Actions) version of .github/workflows/ci.yml.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: codeberg-tiny
+    container:
+      image: node:20-bookworm
+    steps:
+      - name: Tools
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends python3 make gcc libc6-dev >/dev/null
+          gcc --version | head -1 && python3 --version && node --version
+      - uses: https://code.forgejo.org/actions/checkout@v4
+      - name: Agent unit and smoke tests (Linux build of the QNX agent)
+        run: make test-agent
+      - name: Host tests and the timing gate on the bundled recording
+        run: make test-host
+      - name: Build rt-workload (Linux)
+        run: make -C examples/rt-workload linux
+      - name: Timing gate example (expected to fail on the inversion recording)
+        run: |
+          set +e
+          PYTHONPATH=host python3 -m chronoscope check samples/inversion.ndjson --junit inversion.xml
+          test $? -eq 1
