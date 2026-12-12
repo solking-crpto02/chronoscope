@@ -78,6 +78,11 @@ git rebase -r --root --exec 'git commit --amend --no-edit --reset-author'
 git branch -M main
 ```
 
+If `git status` shows the `.svg` files as modified with an added `<metadata>` block, that
+is content-provenance metadata added when the files were saved to the shared folder. It is
+harmless: commit it (`git commit -am "brand: provenance metadata"`) or keep the original
+with `git checkout -- brand host/chronoscope/web`.
+
 Then create an empty **public** GitHub repository named `chronoscope` (ask the owner;
 creating it is their decision), and:
 
