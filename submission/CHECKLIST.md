@@ -16,13 +16,14 @@ submit a day early; Devpost gets slow near the deadline.
       dashboard for `docs/screenshot.png` and the Devpost gallery.
 - [ ] `make test` passes.
 
-## GitHub
+## Code hosting (Codeberg)
 
-- [ ] Set your git name and email and rewrite the placeholder author (CLAUDE.md, "Before
-      the first push").
-- [ ] Create a **public** repository and push.
-- [ ] Check that GitHub shows the MIT licence in the About panel and CI is green.
-- [ ] Replace `<your-fork-url>` in README.md and docs/CODELAB.md with the real URL.
+- [x] Author rewritten to `nwabu001` on every commit.
+- [x] Repository created at https://codeberg.org/nwabu001/chronoscope and pushed (private).
+- [ ] Make the repository **public** (Settings → Visibility) before submitting.
+- [ ] Check the repository page shows the MIT licence and that the Actions tab
+      (`.forgejo/workflows/ci.yml`) is green.
+- [x] `<your-fork-url>` replaced in README.md and docs/CODELAB.md.
 
 ## Video
 
@@ -36,8 +37,10 @@ submit a day early; Devpost gets slow near the deadline.
 - [ ] Create the project, paste the text from `submission/DEVPOST.md`, choose the
       **Developer Tooling & Host Tools** category, and fill in the AI assistance section
       honestly.
-- [ ] Add the repository link, video link and codelab link (the GitHub page of
-      `docs/CODELAB.md`) for the Best Codelab bonus.
+- [ ] Add the repository link, video link and codelab link
+      (https://codeberg.org/nwabu001/chronoscope/src/branch/main/docs/CODELAB.md) for the
+      Best Codelab bonus. The rules ask for a public GitHub repository: if Devpost or the
+      judges insist on GitHub, ask the organisers whether Codeberg is acceptable.
 - [ ] Upload the logo (`brand/mark.svg` exported to PNG) and screenshots.
 - [ ] State the QNX version (8.0), target (QEMU x86_64 or Raspberry Pi 4) and toolchain
       (qcc from SDP 8.0) in the build instructions field if Devpost asks.

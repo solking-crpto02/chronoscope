@@ -19,7 +19,7 @@ diagnose it, fix the code, and prove the fix with numbers.
 - This repository.
 
 ```bash
-git clone <your-fork-url> chronoscope && cd chronoscope
+git clone https://codeberg.org/nwabu001/chronoscope.git chronoscope && cd chronoscope
 ```
 
 ---

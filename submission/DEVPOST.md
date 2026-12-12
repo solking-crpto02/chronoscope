@@ -1,6 +1,6 @@
 # Devpost submission text
 
-Copy each section into the matching Devpost field. Replace the bracketed links once the
+Copy each section into the matching Devpost field. Replace the remaining bracketed links once the
 repository, video and codelab are public.
 
 **Project name:** Chronoscope
@@ -11,9 +11,9 @@ repository, video and codelab are public.
 See why a real-time thread missed its deadline, while your QNX 8.0 system is running.
 
 **Links:**
-- Code: [public GitHub repository URL]
+- Code: https://codeberg.org/nwabu001/chronoscope
 - Demo video: [YouTube URL]
-- Codelab: [URL of docs/CODELAB.md on GitHub]
+- Codelab: https://codeberg.org/nwabu001/chronoscope/src/branch/main/docs/CODELAB.md
 - Try it in the browser (simulated data): [hosted demo URL, if you host one]
 
 ---
@@ -86,7 +86,8 @@ for learning and demos; simulated data is labelled as such everywhere it appears
   runs in air-gapped labs.
 - **Quality:** 32 agent tests (the agent also builds on Linux so CI can test it) and 38
   host tests covering every detector, the CLI exit codes, HTML escaping of hostile thread
-  names, the HTTP API and the web app itself; GitHub Actions CI.
+  names, the HTTP API and the web app itself; CI on every push (Forgejo Actions on
+  Codeberg, with an equivalent GitHub Actions workflow).
 
 ## How it differs from QNX System Profiler
 
@@ -140,10 +141,11 @@ scheduling theory into checks a CI pipeline can run.
 ## Built with
 
 C, QNX SDP 8.0 (`qcc`), QNX OS 8.0, QEMU (`mkqnximage`), Python, JavaScript, HTML, CSS,
-GitHub Actions.
+Forgejo Actions (Codeberg).
 
 ## AI assistance
 
-[Describe honestly how AI tools were used while building, if the rules or your own
-practice call for it. For example: "Parts of the code and documentation were drafted
-with an AI coding assistant and reviewed and tested by me."]
+The code, tests and documentation were drafted with AI coding assistants (Claude) and
+then reviewed, built and tested by me: the host test suite, the Linux build of the agent
+in CI, and the agent and fault workloads running on a QNX OS 8.0 target.
+[Edit this to match exactly what you did before submitting.]

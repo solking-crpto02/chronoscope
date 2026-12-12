@@ -64,7 +64,7 @@ anywhere, including air-gapped labs.
 ## Quick start: no QNX hardware needed
 
 ```bash
-git clone <your-fork-url> chronoscope && cd chronoscope
+git clone https://codeberg.org/nwabu001/chronoscope.git chronoscope && cd chronoscope
 make demo                 # same as: PYTHONPATH=host python3 -m chronoscope serve --demo showcase --open
 ```
 
@@ -183,7 +183,8 @@ chronoscope check run.ndjson --budget-us 250 --max-missed 0 --fail-on critical -
 
 `check` exits `0` when every requirement holds, `1` when one fails and `2` when the file
 holds no telemetry. `--p99-us`, `--max-over-rate` and `--fail-on warning` tighten the gate.
-See `.github/workflows/ci.yml` for a working example.
+See `.forgejo/workflows/ci.yml` (Codeberg) or `.github/workflows/ci.yml` (GitHub Actions)
+for a working example.
 
 ## Host a public demo
 
