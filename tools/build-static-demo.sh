@@ -9,7 +9,10 @@ set -eu
 OUT=${1:-dist/pages}
 PORT=${PORT:-8769}
 B=http://127.0.0.1:$PORT
-PYTHON=${PYTHON:-python3}
+# On Windows "python3" may be the Microsoft Store stub, so check that it really runs.
+if [ -z "${PYTHON:-}" ]; then
+  if python3 -c pass >/dev/null 2>&1; then PYTHON=python3; else PYTHON=python; fi
+fi
 cd "$(dirname "$0")/.."
 rm -rf "$OUT" && mkdir -p "$OUT/api"
 cp host/chronoscope/web/* "$OUT/"
