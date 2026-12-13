@@ -70,7 +70,7 @@ anywhere, including air-gapped labs.
 ## Quick start: no QNX hardware needed
 
 ```bash
-git clone https://codeberg.org/nwabu001/chronoscope.git chronoscope && cd chronoscope
+git clone https://github.com/solking-crpto02/chronoscope.git chronoscope && cd chronoscope
 make demo                 # same as: PYTHONPATH=host python3 -m chronoscope serve --demo showcase --open
 ```
 

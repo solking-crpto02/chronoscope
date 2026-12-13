@@ -86,7 +86,7 @@ QNX's `make`, `mkqnximage` and QEMU tools run on Linux. This PC has no WSL yet.
 1. Get the code into Linux:
 
    ```bash
-   cd ~ && git clone https://codeberg.org/nwabu001/chronoscope.git && cd chronoscope
+   cd ~ && git clone https://github.com/solking-crpto02/chronoscope.git && cd chronoscope
    make test        # agent + host tests on Linux; must say OK / passed
    ```
 
@@ -184,9 +184,9 @@ Follow `submission/VIDEO_SCRIPT.md` (2:45 target, **3:00 hard limit**).
 4. Rewrite the **AI assistance** paragraph so it says exactly what you did.
 5. Category: **Developer Tooling & Host Tools**.
 6. Links:
-   - Code: https://codeberg.org/nwabu001/chronoscope
+   - Code: https://github.com/solking-crpto02/chronoscope (mirror: https://codeberg.org/nwabu001/chronoscope)
    - Video: your YouTube link
-   - Codelab: https://codeberg.org/nwabu001/chronoscope/src/branch/main/docs/CODELAB.md
+   - Codelab: https://github.com/solking-crpto02/chronoscope/blob/main/docs/CODELAB.md
    - Demo: https://chronoscope-6pv.pages.dev
 7. Images: thumbnail `submission/gallery/logo-512.png`; gallery
    `submission/gallery/qnx-target.png` (real target) first, then `docs/screenshot.png`

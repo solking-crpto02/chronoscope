@@ -20,7 +20,7 @@ submit a day early; Devpost gets slow near the deadline.
 ## Code hosting (Codeberg)
 
 - [x] Author rewritten to `nwabu001` on every commit.
-- [x] Repository created at https://codeberg.org/nwabu001/chronoscope and pushed (private).
+- [x] Repository on GitHub: https://github.com/solking-crpto02/chronoscope (public, MIT detected); Codeberg mirror https://codeberg.org/nwabu001/chronoscope.
 - [x] Repository made **public** on Codeberg (owner's decision, 2026-12-12, after being told
       that Codeberg's Terms of Use § 2 (1) 7 forbid sharing mostly AI-written projects and
       that this risks removal and suspension of the `nwabu001` account).
@@ -41,7 +41,7 @@ submit a day early; Devpost gets slow near the deadline.
       **Developer Tooling & Host Tools** category, and fill in the AI assistance section
       honestly.
 - [ ] Add the repository link, video link and codelab link
-      (https://codeberg.org/nwabu001/chronoscope/src/branch/main/docs/CODELAB.md) for the
+      (https://github.com/solking-crpto02/chronoscope/blob/main/docs/CODELAB.md) for the
       Best Codelab bonus. The rules ask for a public GitHub repository: if Devpost or the
       judges insist on GitHub, ask the organisers whether Codeberg is acceptable.
 - [ ] Upload the logo (`submission/gallery/logo-512.png`) and screenshots

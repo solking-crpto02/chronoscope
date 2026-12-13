@@ -19,7 +19,7 @@ diagnose it, fix the code, and prove the fix with numbers.
 - This repository.
 
 ```bash
-git clone https://codeberg.org/nwabu001/chronoscope.git chronoscope && cd chronoscope
+git clone https://github.com/solking-crpto02/chronoscope.git chronoscope && cd chronoscope
 ```
 
 ---

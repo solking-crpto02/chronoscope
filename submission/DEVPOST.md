@@ -10,9 +10,9 @@ Copy each section into the matching Devpost field.
 See why a real-time thread missed its deadline, while your QNX 8.0 system is running.
 
 **Links:**
-- Code: https://codeberg.org/nwabu001/chronoscope
+- Code: https://github.com/solking-crpto02/chronoscope (mirror: https://codeberg.org/nwabu001/chronoscope)
 - Demo video: https://youtu.be/EX2mS8ETKI0
-- Codelab: https://codeberg.org/nwabu001/chronoscope/src/branch/main/docs/CODELAB.md
+- Codelab: https://github.com/solking-crpto02/chronoscope/blob/main/docs/CODELAB.md
 - Try it in the browser (simulated data): https://chronoscope-6pv.pages.dev
 
 ---
