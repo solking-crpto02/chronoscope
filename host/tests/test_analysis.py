@@ -1,3 +1,4 @@
+import os
 import unittest
 
 from chronoscope.analysis import analyze, fmt_ns, histogram, latency_stats
@@ -102,6 +103,54 @@ class HelperTest(unittest.TestCase):
     def test_histogram_buckets(self):
         h = histogram([1500, 3000, 7000, 300_000])
         self.assertEqual(sum(b["count"] for b in h), 4)
+
+
+SAMPLES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                       "samples")
+
+
+def real(name, budget_us=250):
+    with open(os.path.join(SAMPLES, name), encoding="utf-8") as fh:
+        return analyze(load_text(fh.read()), budget_us * US)
+
+
+def finding(r, fid):
+    return next(f for f in r["findings"] if f["id"] == fid)
+
+
+class RealTargetTest(unittest.TestCase):
+    """Recordings from QNX OS 8.0 on QEMU x86_64 (mkqnximage under WSL 2), not simulated."""
+
+    def test_recordings_are_real_qnx(self):
+        for name in ("qemu-inversion.ndjson", "qemu-hog.ndjson"):
+            r = real(name)
+            self.assertFalse(r["meta"]["simulated"], name)
+            self.assertEqual(r["meta"]["os"], "QNX", name)
+            self.assertEqual(r["meta"]["release"], "8.0.0", name)
+
+    def test_real_inversion(self):
+        r = real("qemu-inversion.ndjson")
+        self.assertEqual(ids(r).get("priority-inversion"), "critical")
+        ev = " ".join(finding(r, "priority-inversion")["evidence"])
+        for t in ("control-high", "logger-low", "planner-mid"):
+            self.assertIn(t, ev)
+
+    def test_real_hog_blames_the_hog_not_the_kernel_tick(self):
+        r = real("qemu-hog.ndjson")
+        ev = " ".join(finding(r, "latency-budget")["evidence"])
+        self.assertIn("isr-storm-sim", ev)
+        # procnto's clock_cpu_N / ipi_cpu_N run on every tick; they must never be blamed.
+        self.assertNotIn("clock_cpu_", ev)
+        self.assertNotIn("ipi_cpu_", ev)
+
+    def test_real_cpu_load_from_qnx8_idle_threads(self):
+        # QNX 8.0 idle threads are idle_cpu_N at priority 1; per-CPU load must still work
+        # and they must not count as ordinary threads.
+        r = real("qemu-hog.ndjson")
+        self.assertEqual(len(r["cpu"]["avg"]), 2)
+        self.assertGreater(r["cpu"]["avg"][0], 0.3)   # hog pinned to CPU 0, 5 ms of 10 ms
+        idle = [t for t in r["threads"] if t["name"].startswith("idle_cpu_")]
+        self.assertTrue(idle and all(t["idle"] for t in idle))
 
 
 if __name__ == "__main__":

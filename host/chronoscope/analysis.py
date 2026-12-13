@@ -151,8 +151,20 @@ def histogram(samples: Iterable[int]) -> List[dict]:
     return out
 
 
-def _is_idle_thread(key: ThreadKey, t: tuple) -> bool:
-    return key[0] == 1 and int(t[F_RPRIO]) == 0
+def _is_idle_thread(key: ThreadKey, t: tuple, name: str = "") -> bool:
+    """procnto's per-CPU idle threads. They run at priority 0 before QNX 8.0 and at
+    priority 1 (named idle_cpu_N) on QNX 8.0."""
+    return key[0] == 1 and (int(t[F_RPRIO]) == 0 or name.startswith("idle_cpu_"))
+
+
+_KERNEL_TICK_THREADS = ("clock_cpu_", "ipi_cpu_")
+
+
+def _is_kernel_tick_thread(key: ThreadKey, name: str) -> bool:
+    """procnto's per-CPU clock and inter-processor-interrupt threads (QNX 8.0). They run
+    for microseconds on every tick at priority 254-255, so they appear in every spike
+    interval without causing it; they are never reported as a latency culprit."""
+    return key[0] == 1 and name.startswith(_KERNEL_TICK_THREADS)
 
 
 # ------------------------------------------------------------------ engine --
@@ -172,6 +184,9 @@ class _Analyzer:
         self.t0 = (s.hello or {}).get("t0_ns", 0)
         self.probe_prio = s.probe_priority
         self.probe_key = self._find_probe()
+
+    def _idle(self, key: ThreadKey, t: tuple) -> bool:
+        return _is_idle_thread(key, t, self.s.tnames.get(key, ""))
 
     # ---------------------------------------------------------------- utils
     def _interval(self) -> int:
@@ -300,6 +315,11 @@ class _Analyzer:
             return
         snap_t = [x.t for x in self.snaps]
         culprits: Counter = Counter()
+        # CPU share used during spike intervals. Ranking by this rather than by how often a
+        # thread was active keeps short periodic kernel threads (procnto's clock_cpu_N and
+        # ipi_cpu_N run on every tick at priority 254-255) from outranking the thread that
+        # actually held the CPU.
+        cpu_used: Dict[ThreadKey, float] = defaultdict(float)
         examined = 0
         for b in spike_batches:
             i = _bisect_left(snap_t, b.t)
@@ -310,15 +330,19 @@ class _Analyzer:
             examined += 1
             snap = self.snaps[i]
             for key, t in snap.threads.items():
-                if key == self.probe_key or _is_idle_thread(key, t):
+                if (key == self.probe_key or self._idle(key, t)
+                        or _is_kernel_tick_thread(key, self.s.tnames.get(key, ""))):
                     continue
                 prev = self.snaps[i - 1].threads.get(key)
                 peak = max(int(t[F_PRIO]), int(prev[F_PRIO]) if prev else 0)
-                if peak > self.probe_prio and self.cpu_delta(i, key) > 0.01:
+                share = self.cpu_delta(i, key)
+                if peak > self.probe_prio and share > 0.01:
                     culprits[key] += 1
+                    cpu_used[key] += share
         if not examined:
             return
-        top = culprits.most_common(3)
+        ranked = sorted(culprits, key=lambda k: (cpu_used[k], culprits[k]), reverse=True)
+        top = [(k, culprits[k]) for k in ranked[:3]]
         if top and top[0][1] / examined >= 0.5:
             key, n = top[0]
             t = self.snaps[-1].threads.get(key) or next(
@@ -378,7 +402,7 @@ class _Analyzer:
                     continue
                 lp = max(int(x[F_PRIO]) for _, x in holders)
                 mids = [k for k, x in snap.threads.items()
-                        if lp < int(x[F_PRIO]) < ph and not _is_idle_thread(k, x)
+                        if lp < int(x[F_PRIO]) < ph and not self._idle(k, x)
                         and (x[F_STATE] == "RUNNING" or self.cpu_delta(i, k) > 0.2)]
                 if mids:
                     episodes[key].append({"i": i, "holders": [k for k, _ in holders],
@@ -412,7 +436,7 @@ class _Analyzer:
                     continue
                 lp = max(int(x[F_PRIO]) for _, x in servers)
                 mids = [k for k, x in snap.threads.items()
-                        if lp < int(x[F_PRIO]) < ph and not _is_idle_thread(k, x)
+                        if lp < int(x[F_PRIO]) < ph and not self._idle(k, x)
                         and (x[F_STATE] == "RUNNING" or self.cpu_delta(i, k) > 0.2)]
                 if mids:
                     episodes[key].append({"i": i, "holders": [k for k, _ in servers],
@@ -487,7 +511,7 @@ class _Analyzer:
     def detect_boosts(self) -> None:
         for key, seq in self.series.items():
             boosted = [(i, t) for i, t in seq if int(t[F_PRIO]) > int(t[F_RPRIO])]
-            if not boosted or _is_idle_thread(key, seq[0][1]):
+            if not boosted or self._idle(key, seq[0][1]):
                 continue
             share = len(boosted) / len(seq)
             sources: Counter = Counter()
@@ -560,7 +584,7 @@ class _Analyzer:
                         best, best_end = run, i
                 else:
                     run = 0
-            if best >= need and not _is_idle_thread(key, seq[0][1]):
+            if best >= need and not self._idle(key, seq[0][1]):
                 dur = best * self.interval
                 name = self.s.thread_name(key)
                 prio = int(seq[-1][1][F_RPRIO])
@@ -665,7 +689,7 @@ class _Analyzer:
                 "states": {c: n / len(seq) for c, n in cats.items()},
                 "boosted": boosted / len(seq),
                 "alive": last_i == len(self.snaps) - 1,
-                "idle": _is_idle_thread(key, last),
+                "idle": self._idle(key, last),
                 "blk_pid": int(last[F_BPID]) if int(last[8]) == BLK_CONNECT else 0,
             }
         return rows

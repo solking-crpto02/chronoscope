@@ -49,6 +49,14 @@ STATE_CATEGORY = {
     "WAITPAGE": "wait",
     "STACK": "wait",
     "WAITTHREAD": "wait",
+    # added in QNX 8.0
+    "RWLOCK_READ": "lock",
+    "RWLOCK_WRITE": "lock",
+    "MQ_SEND": "wait",
+    "MQ_RECEIVE": "wait",
+    "WAITCTX": "wait",
+    "BARRIER": "wait",
+    "PIPE": "wait",
     "DEAD": "wait",
 }
 
