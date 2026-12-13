@@ -94,7 +94,11 @@
   function canvasFor(container, height) {
     const cv = container.querySelector("canvas");
     const w = Math.max(200, container.clientWidth);
-    const h = height || Number(cv.getAttribute("height")) || 240;
+    // The height attribute is the chart's CSS height. Setting cv.height below rewrites
+    // that attribute in device pixels, so remember the original once; otherwise the chart
+    // grows by devicePixelRatio on every render on HiDPI screens.
+    if (!cv.dataset.h) cv.dataset.h = cv.getAttribute("height") || "240";
+    const h = height || Number(cv.dataset.h) || 240;
     const dpr = window.devicePixelRatio || 1;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
