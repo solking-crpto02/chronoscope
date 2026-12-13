@@ -80,8 +80,13 @@ static const char *state_name(int s)
     case STATE_SEND:        return "SEND";
     case STATE_RECEIVE:     return "RECEIVE";
     case STATE_REPLY:       return "REPLY";
+    /* STACK and WAITTHREAD exist before QNX 8.0 only. */
+#ifdef STATE_STACK
     case STATE_STACK:       return "STACK";
+#endif
+#ifdef STATE_WAITTHREAD
     case STATE_WAITTHREAD:  return "WAITTHREAD";
+#endif
     case STATE_WAITPAGE:    return "WAITPAGE";
     case STATE_SIGSUSPEND:  return "SIGSUSPEND";
     case STATE_SIGWAITINFO: return "SIGWAITINFO";
@@ -91,6 +96,32 @@ static const char *state_name(int s)
     case STATE_JOIN:        return "JOIN";
     case STATE_INTR:        return "INTR";
     case STATE_SEM:         return "SEM";
+    /* States added in QNX 8.0 (sys/states.h). A muon mutex wait is a mutex wait, so it
+     * is reported as MUTEX and the inversion detectors treat it the same way. */
+#ifdef STATE_MUON_MUTEX
+    case STATE_MUON_MUTEX:  return "MUTEX";
+#endif
+#ifdef STATE_MQ_SEND
+    case STATE_MQ_SEND:     return "MQ_SEND";
+#endif
+#ifdef STATE_MQ_RECEIVE
+    case STATE_MQ_RECEIVE:  return "MQ_RECEIVE";
+#endif
+#ifdef STATE_WAITCTX
+    case STATE_WAITCTX:     return "WAITCTX";
+#endif
+#ifdef STATE_RWLOCK_READ
+    case STATE_RWLOCK_READ: return "RWLOCK_READ";
+#endif
+#ifdef STATE_RWLOCK_WRITE
+    case STATE_RWLOCK_WRITE: return "RWLOCK_WRITE";
+#endif
+#ifdef STATE_BARRIER
+    case STATE_BARRIER:     return "BARRIER";
+#endif
+#ifdef STATE_PIPE
+    case STATE_PIPE:        return "PIPE";
+#endif
     default:                return "UNKNOWN";
     }
 }
@@ -288,23 +319,67 @@ int cs_plat_snapshot(cs_thread_cb cb, void *ctx, pid_t pid_filter)
     return total;
 }
 
-/* procnto (pid 1) owns one idle thread per CPU, running at priority 0.
- * Their accumulated CPU time is exactly each CPU's idle time. */
+/* procnto (pid 1) owns one idle thread per CPU. Their accumulated CPU time is exactly
+ * each CPU's idle time. On QNX 8.0 they are named idle_cpu_<N> and run at priority 1;
+ * older releases run them at priority 0, so priority 0 is kept as a fallback. The name
+ * gives the CPU number, so the array is ordered by CPU whatever the thread ids are. */
+#define CS_IDLE_MAX 64
+static int idle_tid[CS_IDLE_MAX];  /* tid of procnto's idle thread for each CPU */
+static int idle_ncpu = -1;         /* -1: not discovered yet */
+
+/* Find the idle threads once: names are read with an extra devctl() per thread, and
+ * procnto's idle threads never change while the system runs. */
+static void discover_idle(int fd)
+{
+    int prio0_tid[CS_IDLE_MAX];   /* pre-8.0 idle threads: priority 0, unnamed */
+    int by_prio = 0;
+    procfs_status st;
+    char name[64];
+    idle_ncpu = 0;
+    memset(&st, 0, sizeof(st));
+    for (st.tid = 1;
+         devctl(fd, DCMD_PROC_TIDSTATUS, &st, sizeof(st), NULL) == EOK;
+         st.tid++) {
+        thread_name(fd, st.tid, name, sizeof(name));
+        if (strncmp(name, "idle_cpu_", 9) == 0) {
+            int cpu = atoi(name + 9);
+            if (cpu >= 0 && cpu < CS_IDLE_MAX) {
+                idle_tid[cpu] = st.tid;
+                if (cpu + 1 > idle_ncpu) {
+                    idle_ncpu = cpu + 1;
+                }
+            }
+        } else if (st.real_priority == 0 && by_prio < CS_IDLE_MAX) {
+            prio0_tid[by_prio++] = st.tid;
+        }
+    }
+    if (idle_ncpu == 0) {
+        memcpy(idle_tid, prio0_tid, sizeof(int) * (size_t)by_prio);
+        idle_ncpu = by_prio;
+    }
+}
+
 int cs_plat_cpu_idle(uint64_t *idle_ns, int max)
 {
     int fd = open_ctl(1);
     if (fd < 0) {
         return 0;
     }
-    int n = 0;
+    if (idle_ncpu < 0) {
+        discover_idle(fd);
+    }
+    int n = idle_ncpu < max ? idle_ncpu : max;
     procfs_status st;
-    memset(&st, 0, sizeof(st));
-    for (st.tid = 1; n < max &&
-         devctl(fd, DCMD_PROC_TIDSTATUS, &st, sizeof(st), NULL) == EOK;
-         st.tid++) {
-        if (st.real_priority == 0) {
-            idle_ns[n++] = st.sutime;
+    for (int cpu = 0; cpu < n; cpu++) {
+        memset(&st, 0, sizeof(st));
+        st.tid = idle_tid[cpu];
+        if (idle_tid[cpu] <= 0 ||
+            devctl(fd, DCMD_PROC_TIDSTATUS, &st, sizeof(st), NULL) != EOK ||
+            st.tid != idle_tid[cpu]) {
+            close(fd);
+            return 0;
         }
+        idle_ns[cpu] = st.sutime;
     }
     close(fd);
     return n;
