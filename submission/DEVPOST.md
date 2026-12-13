@@ -1,7 +1,6 @@
 # Devpost submission text
 
-Copy each section into the matching Devpost field. Replace the remaining bracketed links once the
-repository, video and codelab are public.
+Copy each section into the matching Devpost field.
 
 **Project name:** Chronoscope
 
@@ -12,7 +11,7 @@ See why a real-time thread missed its deadline, while your QNX 8.0 system is run
 
 **Links:**
 - Code: https://codeberg.org/nwabu001/chronoscope
-- Demo video: [YouTube URL]
+- Demo video: https://youtu.be/EX2mS8ETKI0
 - Codelab: https://codeberg.org/nwabu001/chronoscope/src/branch/main/docs/CODELAB.md
 - Try it in the browser (simulated data): https://chronoscope-6pv.pages.dev
 
@@ -63,8 +62,9 @@ for learning and demos; simulated data is labelled as such everywhere it appears
 
 ## How we built it
 
-- **Agent:** C11, no dependencies, built with `qcc` from QNX SDP 8.0 for x86_64 (QEMU via
-  `mkqnximage`) and aarch64le (Raspberry Pi 4). QNX features used:
+- **Agent:** C11, no dependencies, built with `qcc` from QNX SDP 8.0 and run on QNX OS 8.0.0
+  x86_64 in QEMU (`mkqnximage`); it also builds for aarch64le (Raspberry Pi 4), not yet
+  run on a board. QNX features used:
   `DCMD_PROC_TIDSTATUS` and the `debug_thread_t` blocked union, `DCMD_PROC_THREADCTL` with
   `_NTO_TCTL_NAME`, `/proc/<pid>/exefile`, `procnto` idle threads for per-core load, the
   system page, `ClockPeriod()`, `timer_create()` with `SIGEV_PULSE` and `TIMER_ABSTIME` on a
@@ -149,7 +149,8 @@ Forgejo Actions (Codeberg).
 
 ## AI assistance
 
-The code, tests and documentation were drafted with AI coding assistants (Claude) and
-then reviewed, built and tested by me: the host test suite, the Linux build of the agent
-in CI, and the agent and fault workloads running on a QNX OS 8.0 target.
-[Edit this to match exactly what you did before submitting.]
+Most of the code, tests, documentation and the demo video were produced with an AI coding
+assistant (Claude), working on my machine under my direction. I installed QNX SDP 8.0 with
+my own licence; the agent was built with it and every result shown was checked on a real
+QNX OS 8.0 target (QEMU), plus the automated test suite and CI. The video narration is a
+synthetic voice.
