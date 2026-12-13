@@ -7,8 +7,17 @@ Already done for you: code on https://codeberg.org/nwabu001/chronoscope (public,
 live demo at https://chronoscope-6pv.pages.dev, Devpost text in `submission/DEVPOST.md`,
 images in `docs/screenshot.png` and `submission/gallery/`.
 
-Time needed: about 1 to 2 hours for parts A to C (most of it downloads), 1 hour for the
-video, 20 minutes for Devpost.
+**Status 13 December: parts A to C are done.** WSL (Ubuntu) is installed, SDP 8.0 is in
+`~/qnx800`, the agent was built with `make qnx` and runs on a QNX OS 8.0.0 virtual machine
+(`~/qnxvm`, address 192.168.122.79, root password `root`). Real recordings are in
+`samples/qemu-*.ndjson` and a live screenshot is in `submission/gallery/qnx-target.png`.
+What is left for you: **D (video)** and **E (Devpost)**. Part C stays below so you can
+repeat it on camera.
+
+To start the VM again after a reboot, in Ubuntu: `cd ~/qnxvm && mkqnximage --noprompt --run=-h`
+(after `source ~/qnx800/qnxsdp-env.sh`), then copy and start the agent as in step C.
+
+Time needed: 1 hour for the video, 20 minutes for Devpost.
 
 ---
 

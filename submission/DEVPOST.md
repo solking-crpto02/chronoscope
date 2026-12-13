@@ -84,8 +84,8 @@ for learning and demos; simulated data is labelled as such everywhere it appears
 - **Web app:** plain HTML, CSS and canvas JavaScript, light and dark themes, served by a
   tiny local server with a strict Content-Security-Policy. No frameworks, no CDN, so it
   runs in air-gapped labs.
-- **Quality:** 32 agent tests (the agent also builds on Linux so CI can test it) and 38
-  host tests covering every detector, the CLI exit codes, HTML escaping of hostile thread
+- **Quality:** 32 agent tests (the agent also builds on Linux so CI can test it) and 42
+  host tests covering every detector, real recordings from a QNX 8.0 target, the CLI exit codes, HTML escaping of hostile thread
   names, the HTTP API and the web app itself; CI on every push (Forgejo Actions on
   Codeberg, with an equivalent GitHub Actions workflow).
 
@@ -115,6 +115,10 @@ trace at every spike, so an engineer can jump straight to it in System Profiler.
 - Measuring latency without disturbing it: the probe never touches the network, uses an
   inheriting mutex for its ring buffer, and absolute deadlines so missed periods are
   counted rather than hidden.
+- The real target taught us something the simulator could not: QNX's per-CPU kernel tick
+  threads (`clock_cpu_N`, `ipi_cpu_N`, priority 254) run in every latency spike, so a
+  naive "who was running" search blamed the kernel. Ranking threads by CPU used during
+  spikes, and ignoring the tick threads, made the culprit finding name the real offender.
 - Making the demo honest: the simulator had to reproduce real QNX behaviour closely
   enough that the same detectors fire on it as on a target, and the UI labels it clearly.
 

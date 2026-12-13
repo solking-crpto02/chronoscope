@@ -93,9 +93,18 @@ Tested configuration and build requirements:
 | | |
 |---|---|
 | **QNX version** | QNX Software Development Platform (SDP) 8.0, QNX OS 8.0 |
-| **Target** | QEMU x86_64 virtual machine made with `mkqnximage` (primary), or Raspberry Pi 4 (aarch64le) |
-| **Toolchain** | `qcc` from SDP 8.0 (`-Vgcc_ntox86_64` or `-Vgcc_ntoaarch64le`), C11, links `-lsocket` |
+| **Target** | QEMU x86_64 virtual machine made with `mkqnximage` (tested). The aarch64le build for Raspberry Pi 4 compiles but has not been run on a board. |
+| **Toolchain** | `qcc` from SDP 8.0 (gcc 12.2, `-Vgcc_ntox86_64` or `-Vgcc_ntoaarch64le`), C11, links `-lsocket` |
 | **Host** | Linux, macOS or Windows with Python 3.9+ (for the web app); Linux or Windows for the SDP |
+| **Tested on** | QNX OS 8.0.0 x86_64 in QEMU with KVM, built with `mkqnximage` on Ubuntu under WSL 2 (Windows 11) |
+
+Two real recordings from that target are in `samples/`: `qemu-inversion.ndjson` (60 s of
+`rt-workload inversion`) and `qemu-hog.ndjson` (30 s of `rt-workload hog`). Open them with
+`chronoscope serve --replay samples/qemu-inversion.ndjson` or analyze them with
+`chronoscope analyze`. A virtual machine nested in WSL 2 wakes up about 0.2 ms late at
+the median and has occasional stalls of many milliseconds when the host deschedules it,
+so even an idle VM exceeds the default 250 µs budget; Chronoscope reports those spikes
+without a culprit thread and points to the VM. On real hardware use the default budget.
 
 ### 1. Install QNX SDP 8.0
 
@@ -276,7 +285,7 @@ agent/                 QNX 8.0 agent in C (platform_qnx.c is the QNX-specific pa
 examples/rt-workload/  small QNX program that reproduces each timing fault on demand
 host/chronoscope/      analysis engine, simulator, CLI, web server and web app
 host/tests/            host tests (unit, CLI, server, web smoke test)
-samples/               60-second simulated recordings
+samples/               simulated recordings, plus two real QNX 8.0 recordings (qemu-*)
 docs/                  codelab, QNX usage, architecture and protocol
 brand/                 logo files
 submission/            hackathon description, video script and checklist

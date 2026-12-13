@@ -13,7 +13,7 @@ It is a real-time scheduling insight tool for QNX OS 8.0:
 - `examples/rt-workload/`: QNX program that reproduces timing faults on demand.
 - `host/chronoscope/`: Python 3.9+ standard-library-only analyzer, CLI, web server and the
   web app in `web/` (plain HTML, CSS, JavaScript; no build step, no npm packages).
-- `samples/`: simulated recordings. `submission/`: Devpost text, video script, checklist.
+- `samples/`: simulated recordings, plus real QNX 8.0 recordings `qemu-*.ndjson`. `submission/`: Devpost text, video script, checklist.
 
 Hackathon facts: submissions close **Tuesday 15 December 2026, 2:00 PM ET**
 (8:00 PM in Lagos). The project must run on QNX OS 8.0, the repository must be public with
@@ -47,14 +47,20 @@ ssh root@$TARGET /tmp/chronoscope-agent --port 7878 &
 PYTHONPATH=host python3 -m chronoscope serve --agent $TARGET:7878 --open
 ```
 
-The QNX code was written against the QNX 8.0 documentation and syntax-checked, but it has
-**not yet been compiled with the real SDP**. The first `make qnx` is the moment to fix
-any header or API mismatch. Likely spots, all in `agent/src/platform_qnx.c` and
-`examples/rt-workload/rt_workload.c`: the `procfs_status` field names in
-`walk_process()`, the `_thread_name` struct in `thread_name()`, `_NTO_CHF_PRIVATE`
-availability in `cs_ptimer_create()`, and `pthread_setname_np` in `cs_probe.c`. Keep the
-behaviour described in `docs/HOW_IT_USES_QNX.md`, and update that document if a function
-name changes.
+The QNX code builds with SDP 8.0 (qcc, gcc 12.2) and runs on QNX OS 8.0.0 x86_64 in
+QEMU (verified 2026-12-13 on the owner's machine: Ubuntu in WSL 2, `/dev/kvm`). The only
+change the real headers needed was in `state_name()`: QNX 8.0 has no `STATE_STACK` or
+`STATE_WAITTHREAD` and adds `MUON_MUTEX` (reported as `MUTEX`), `RWLOCK_*`, `BARRIER`,
+`PIPE` and others. The aarch64le build has not been run on a board. Keep the behaviour
+described in `docs/HOW_IT_USES_QNX.md`, and update that document if a function name
+changes.
+
+QEMU networking for `mkqnximage` needs a one-time root setup on a fresh Linux host:
+libvirt's `default` network (`virbr0`) running, `/usr/lib/qemu/qemu-bridge-helper` setuid
+and `allow virbr0` in `/etc/qemu/bridge.conf`; QNX's
+`$QNX_HOST/../../common/mkqnximage/qemu/net.sh <helper> <bridge.conf> nat br1` does the
+last two. Under WSL, apt mirrors may need `https://` if the ISP intercepts plain HTTP.
+The default image's root password is `root`.
 
 After it runs on the target, check:
 

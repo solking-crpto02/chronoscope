@@ -5,17 +5,17 @@ submit a day early; Devpost gets slow near the deadline.
 
 ## On your computer
 
-- [ ] Install QNX SDP 8.0 with your myQNX account (free non-commercial licence).
-- [ ] `source ~/qnx800/qnxsdp-env.sh` then `make qnx` in the repository. Fix any compile
+- [x] Install QNX SDP 8.0 with your myQNX account (free non-commercial licence).
+- [x] `source ~/qnx800/qnxsdp-env.sh` then `make qnx` in the repository. Fix any compile
       errors in `agent/src/platform_qnx.c` or `examples/rt-workload/rt_workload.c`
       (see CLAUDE.md for the likely spots).
-- [ ] Boot the QEMU target with `mkqnximage --type=qemu --arch=x86_64 --build --run`.
-- [ ] Copy and run the agent; connect the dashboard; run `rt-workload inversion`,
+- [x] Boot the QEMU target with `mkqnximage --type=qemu --arch=x86_64 --build --run`.
+- [x] Copy and run the agent; connect the dashboard; run `rt-workload inversion`,
       `inherit`, `msgpass --fixed-priority` and `hog` and confirm each finding appears.
-- [ ] Record one real run into `samples/` (see CLAUDE.md) and take a screenshot of the
-      dashboard on the real target for the Devpost gallery (`docs/screenshot.png` currently
-      shows the simulated showcase).
-- [ ] `make test` passes.
+- [x] Real runs recorded: `samples/qemu-inversion.ndjson`, `samples/qemu-hog.ndjson`.
+- [x] Screenshot of the dashboard live on the real target:
+      `submission/gallery/qnx-target.png`.
+- [x] `make test` passes.
 
 ## Code hosting (Codeberg)
 
