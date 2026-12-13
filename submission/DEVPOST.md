@@ -11,7 +11,7 @@ See why a real-time thread missed its deadline, while your QNX 8.0 system is run
 
 **Links:**
 - Code: https://github.com/solking-crpto02/chronoscope (mirror: https://codeberg.org/nwabu001/chronoscope)
-- Demo video: https://youtu.be/EX2mS8ETKI0
+- Demo video: https://youtu.be/EX2mS8ETKl0
 - Codelab: https://github.com/solking-crpto02/chronoscope/blob/main/docs/CODELAB.md
 - Try it in the browser (simulated data): https://chronoscope-6pv.pages.dev
 
@@ -85,9 +85,21 @@ for learning and demos; simulated data is labelled as such everywhere it appears
   tiny local server with a strict Content-Security-Policy. No frameworks, no CDN, so it
   runs in air-gapped labs.
 - **Quality:** 32 agent tests (the agent also builds on Linux so CI can test it) and 42
-  host tests covering every detector, real recordings from a QNX 8.0 target, the CLI exit codes, HTML escaping of hostile thread
-  names, the HTTP API and the web app itself; CI on every push (Forgejo Actions on
-  Codeberg, with an equivalent GitHub Actions workflow).
+  host tests covering every detector, real recordings from a QNX 8.0 target, the CLI
+  exit codes, HTML escaping of hostile thread names, the HTTP API and the web app itself;
+  CI on every push (GitHub Actions, mirrored on Codeberg's Forgejo Actions).
+
+## Build and run on QNX 8.0
+
+- **QNX version:** QNX SDP 8.0, QNX OS 8.0.0.
+- **Target:** QEMU x86_64 virtual machine made with `mkqnximage` (tested, with KVM, on
+  Ubuntu under WSL 2). The aarch64le build for Raspberry Pi 4 compiles but was not run on
+  a board.
+- **Toolchain:** `qcc` from SDP 8.0 (gcc 12.2, `-Vgcc_ntox86_64`), C11, `-lsocket`.
+- **Steps:** `source ~/qnx800/qnxsdp-env.sh && make qnx`, copy `chronoscope-agent` and
+  `rt-workload` to the target, run `chronoscope-agent --port 7878` there, then
+  `chronoscope serve --agent <target>:7878` on the host. The README has the full guide,
+  and `samples/qemu-*.ndjson` are real recordings from the target.
 
 ## How it differs from QNX System Profiler
 
